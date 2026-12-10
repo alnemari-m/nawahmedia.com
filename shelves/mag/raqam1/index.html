@@ -15,7 +15,8 @@
   const note = (form, msg) => form.querySelector('.engage__note').textContent = msg;
   const fmt = d => new Date(d).toLocaleDateString('ar-SA-u-nu-latn-ca-gregory', { day: 'numeric', month: 'long', year: 'numeric' });
   const after = $('.engage__post') || $('.engage__welcome');
-  const state = name => { after.hidden = !name; $('.engage__join').hidden = !!name; $('.engage__code').hidden = true; if (name) $('.engage__me').textContent = name; };
+  const state = (name, code) => { after.hidden = !name; $('.engage__join').hidden = !!name; $('.engage__code').hidden = true; if (name) $('.engage__me').textContent = name;
+    const st = $('.engage__store'); if (st) { st.hidden = !(name && code); if (code) $('.engage__storecode').textContent = code; } };
   if (!box.dataset.join) call('/comments?path=' + encodeURIComponent(path)).then(r => {
     const list = r.data.comments || [];
     $('.engage__empty').hidden = list.length > 0;
@@ -26,7 +27,7 @@
       b.textContent = c.body; li.append(m, b); return li;
     }));
   }).catch(() => {});
-  call('/me').then(r => state(r.data.name)).catch(() => {});
+  call('/me').then(r => state(r.data.name, r.data.store_code)).catch(() => {});
   let email = '';
   $('.engage__join').addEventListener('submit', async e => {
     e.preventDefault(); const f = e.target; email = f.email.value.trim();
@@ -37,7 +38,7 @@
   $('.engage__code').addEventListener('submit', async e => {
     e.preventDefault(); const r = await post('/verify', { email, code: e.target.code.value });
     if (!r.ok) return note(e.target, ERR[r.data.error] || 'حدث خطأ.');
-    state(r.data.name); window.dispatchEvent(new Event('nawah:signin'));
+    state(r.data.name, r.data.store_code); window.dispatchEvent(new Event('nawah:signin'));
   });
   $('.engage__post')?.addEventListener('submit', async e => {
     e.preventDefault(); const f = e.target, r = await post('/comments', { path, text: f.text.value });
